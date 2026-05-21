@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: spring-boot-sync-async-demo
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: org.example.idempotency.demo.event
+        spring.json.value.default.type: org.example.idempotency.demo.event.OrderCreatedEvent
+    listener:
+      ack-mode: record
+
+app:
+  kafka:
+    topics:
+      order-created: order-created
+
+logging:
+  level:
+    org.example.idempotency.demo: INFO
